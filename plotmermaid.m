@@ -118,5 +118,10 @@ end
 
 %% plot data if desired
 if makeplots 
-    
+    % load coast
+    load coast
+    clat = lat; clon = lon; 
+    clear lat lon;
+    % make plot with coastline and track
+    % make plot of heatmap with data
 end
