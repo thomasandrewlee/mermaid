@@ -4,6 +4,7 @@ function [hdr, psd] = readmhpsd(filename)
 % Author: Joel D. Simon
 % Contact: jdsimon@alumni.princeton.edu | joeldsimon@gmail.com
 % Last modified: 03-Mar-2022, Version 9.3.0.948333 (R2017b) Update 9 on MACI64
+% Last modified: 10/18/2024 by T. Lee to close fid
 
 % Read header line by line
 hdr = struct();
@@ -43,6 +44,9 @@ if ~strcmp(tline, '<<EOF>>')
     error('file incomplete - expected terminal ''<<EOF>>'' not found\n%s', filename)
 
 end
+
+% close file
+fclose(fid);
 
 %% ___________________________________________________________________________ %%
 
