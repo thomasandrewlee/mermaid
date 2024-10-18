@@ -15,6 +15,7 @@ clc
 usr_str = '/Users/tl7869/';
 c_mermaid_dat = 'processed-stanford/';
 c_output = 'Desktop/MERMAID_Plots/';
+makeplots = true;
 
 %% set up output and variables
 if ~isfolder([usr_str,c_output])
@@ -96,6 +97,11 @@ for i = 1:length(fldrs) % buoy level
         % report
         disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
             num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
-            datestr(tmp),'...']);
+            datestr(tmp),' for buoy ',MERDAT(i).bname,'...']);
+        % plot data if desired
+        if makeplots 
+            
+        end
     end
+    disp('');
 end
