@@ -18,13 +18,14 @@ c_output = [usr_str,'Desktop/MERMAID_Plots/'];
 c_savefile = 'MERDAT_TEST.mat';
 makeplots = true;
 
-%% set up output and variables
+%% read the data from file or from mhpsd
 if isfile([c_output,c_savefile])
     load([c_output,c_savefile])
     disp(['Loaded MERDAT from ',c_output,c_savefile])
 else
-    if ~isfolder([usr_str,c_output])
-        mkdir([usr_str,c_output])
+    %% set up output and variables
+    if ~isfolder(c_output)
+        mkdir(c_output)
     end
     MERDAT.bname = []; % name of buoy
     MERDAT.dat.lat = []; % in degrees (N pts)
@@ -111,7 +112,7 @@ else
         disp('');
     end
     % save data
-    save([c_output,c_savefile],MERDAT);
+    save([c_output,c_savefile],'MERDAT');
     disp(['Saved MERDAT as: ',c_output,c_savefile])
 end
 
