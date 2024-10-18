@@ -14,94 +14,104 @@ clc
 %% settings
 usr_str = '/Users/tl7869/';
 c_mermaid_dat = 'processed-stanford/';
-c_output = 'Desktop/MERMAID_Plots/';
+c_output = [usr_str,'Desktop/MERMAID_Plots/'];
+c_savefile = 'MERDAT_TEST.mat';
 makeplots = true;
 
 %% set up output and variables
-if ~isfolder([usr_str,c_output])
-    mkdir([usr_str,c_output])
-end
-MERDAT.bname = []; % name of buoy
-MERDAT.dat.lat = []; % in degrees (N pts)
-MERDAT.dat.lon = []; 
-MERDAT.dat.freq = []; % in Hz (M pts)
-MERDAT.dat.time = []; % datetime (N pts)
-MERDAT.dat.p95 = []; % psd MxN
-MERDAT.dat.p50 = [];
-
-%% read file structure
-% read mermaid dir
-fldrs = dir(c_mermaid_dat);
-% filter down to actual folders
-bidx = find(cellfun(@(c) c(1)=='.',{fldrs.name}));
-fldrs(bidx) = [];
-% report
-disp(['Found ',num2str(length(fldrs)),' buoys in: ',c_mermaid_dat])
-disp('')
-% loop over folders
-for i = 1:length(fldrs) % buoy level
-    % find contents of each dir in fldrs
-    fldrs2 = dir([fldrs(i).folder,'/',fldrs(i).name]);
-    % find those ending in 's', don't worry about Init and NoDive files
-    gidx = find(cellfun(@(c) c(end)=='s',{fldrs2.name}));
-    fldrs2 = fldrs2(gidx);
-    % report
-    disp(['  Found ',num2str(length(fldrs2)),' dives in: ',c_mermaid_dat])
-    % loop over these directories
-    for j = 1:length(fldrs2) % dive level
-        % go through final layer!!!
-        fldrs3 = dir([fldrs2(j).folder,'/',fldrs2(j).name]);
-        % make sure files end in mhpsd
-        gidx = find(cellfun(@(c) length(c)>=6,{fldrs3.name}));
-        fldrs3 = fldrs3(gidx);
-        gidx = find(cellfun(@(c) strcmpi(c(end-5:end),'.mhpsd'),{fldrs3.name}));
-        fldrs3 = fldrs3(gidx);
-        % get files themselves
-        for k = 1:length(fldrs3) % time level
-            % read data
-            [hdr, psd] = readmhpsd([fldrs3(k).folder,'/',fldrs3(k).name]);
-            % check if name has been written
-            if ~isempty(MERDAT(i).bname)
-                MERDAT(i).bname = [hdr.Network,'.',hdr.Station,'.',...
-                    hdr.Location,'.',hdr.Channel]
-            end
-            % check name matches
-            if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
-                    hdr.Location,'.',hdr.Channel])
-                % save data
-                if isempty(MERDAT(i).dat(j).freq) % first iteration
-                    MERDAT(i).dat(j).freq = psd.freq;
-                    MERDAT(i).dat(j).lat = hdr.Latitude;
-                    MERDAT(i).dat(j).lon = hdr.Longitude;
-                    MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
-                        'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
-                    MERDAT(i).dat(j).p50 = psd.perc50;
-                    MERDAT(i).dat(j).p95 = psd.perc95;
-                elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
-                    MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat hdr.Latitude];
-                    MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon hdr.Longitude];
-                    MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
-                        datetime(hdr.StartTime,'InputFormat',...
-                        'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
-                    MERDAT(i).dat(j).p50 = [MERDAT(i).dat(j).p50 psd.perc50];
-                    MERDAT(i).dat(j).p95 = [MERDAT(i).dat(j).p95 psd.perc95];
-                else
-                    error(['!!!Unable to join ',fldrs3(k).folder,'/',...
-                        fldrs3(k).name,' to existing data!!'])
-                end
-            else
-                error(['!!!File ',fldrs3(k).folder,'/',fldrs3(k).name,...
-                    ' does not match buoy name ',MERDAT(i).bname,'!!'])
-            end
-        end
-        % report
-        disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
-            num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
-            datestr(tmp),' for buoy ',MERDAT(i).bname,'...']);
-        % plot data if desired
-        if makeplots 
-            
-        end
+if isfile([c_output,c_savefile])
+    load([c_output,c_savefile])
+    disp(['Loaded MERDAT from ',c_output,c_savefile])
+else
+    if ~isfolder([usr_str,c_output])
+        mkdir([usr_str,c_output])
     end
-    disp('');
+    MERDAT.bname = []; % name of buoy
+    MERDAT.dat.lat = []; % in degrees (N pts)
+    MERDAT.dat.lon = []; 
+    MERDAT.dat.freq = []; % in Hz (M pts)
+    MERDAT.dat.time = []; % datetime (N pts)
+    MERDAT.dat.p95 = []; % psd MxN
+    MERDAT.dat.p50 = [];
+    
+    %% read file structure
+    % read mermaid dir
+    fldrs = dir(c_mermaid_dat);
+    % filter down to actual folders
+    bidx = find(cellfun(@(c) c(1)=='.',{fldrs.name}));
+    fldrs(bidx) = [];
+    % report
+    disp(['Found ',num2str(length(fldrs)),' buoys in: ',c_mermaid_dat])
+    disp('')
+    % loop over folders
+    for i = 1:length(fldrs) % buoy level
+        % find contents of each dir in fldrs
+        fldrs2 = dir([fldrs(i).folder,'/',fldrs(i).name]);
+        % find those ending in 's', don't worry about Init and NoDive files
+        gidx = find(cellfun(@(c) c(end)=='s',{fldrs2.name}));
+        fldrs2 = fldrs2(gidx);
+        % report
+        disp(['  Found ',num2str(length(fldrs2)),' dives in: ',c_mermaid_dat])
+        % loop over these directories
+        for j = 1:length(fldrs2) % dive level
+            % go through final layer!!!
+            fldrs3 = dir([fldrs2(j).folder,'/',fldrs2(j).name]);
+            % make sure files end in mhpsd
+            gidx = find(cellfun(@(c) length(c)>=6,{fldrs3.name}));
+            fldrs3 = fldrs3(gidx);
+            gidx = find(cellfun(@(c) strcmpi(c(end-5:end),'.mhpsd'),{fldrs3.name}));
+            fldrs3 = fldrs3(gidx);
+            % get files themselves
+            for k = 1:length(fldrs3) % time level
+                % read data
+                [hdr, psd] = readmhpsd([fldrs3(k).folder,'/',fldrs3(k).name]);
+                % check if name has been written
+                if ~isempty(MERDAT(i).bname)
+                    MERDAT(i).bname = [hdr.Network,'.',hdr.Station,'.',...
+                        hdr.Location,'.',hdr.Channel]
+                end
+                % check name matches
+                if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
+                        hdr.Location,'.',hdr.Channel])
+                    % save data
+                    if isempty(MERDAT(i).dat(j).freq) % first iteration
+                        MERDAT(i).dat(j).freq = psd.freq;
+                        MERDAT(i).dat(j).lat = hdr.Latitude;
+                        MERDAT(i).dat(j).lon = hdr.Longitude;
+                        MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
+                            'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
+                        MERDAT(i).dat(j).p50 = psd.perc50;
+                        MERDAT(i).dat(j).p95 = psd.perc95;
+                    elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
+                        MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat hdr.Latitude];
+                        MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon hdr.Longitude];
+                        MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
+                            datetime(hdr.StartTime,'InputFormat',...
+                            'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
+                        MERDAT(i).dat(j).p50 = [MERDAT(i).dat(j).p50 psd.perc50];
+                        MERDAT(i).dat(j).p95 = [MERDAT(i).dat(j).p95 psd.perc95];
+                    else
+                        error(['!!!Unable to join ',fldrs3(k).folder,'/',...
+                            fldrs3(k).name,' to existing data!!'])
+                    end
+                else
+                    error(['!!!File ',fldrs3(k).folder,'/',fldrs3(k).name,...
+                        ' does not match buoy name ',MERDAT(i).bname,'!!'])
+                end
+            end
+            % report
+            disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
+                num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
+                datestr(tmp),' for buoy ',MERDAT(i).bname,'...']);
+        end
+        disp('');
+    end
+    % save data
+    save([c_output,c_savefile],MERDAT);
+    disp(['Saved MERDAT as: ',c_output,c_savefile])
+end
+
+%% plot data if desired
+if makeplots 
+    
 end
