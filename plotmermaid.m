@@ -61,48 +61,52 @@ else
             fldrs3 = fldrs3(gidx);
             gidx = find(cellfun(@(c) strcmpi(c(end-5:end),'.mhpsd'),{fldrs3.name}));
             fldrs3 = fldrs3(gidx);
-            % get files themselves
-            for k = 1:length(fldrs3) % time level
-                % read data
-                [hdr, psd] = readmhpsd([fldrs3(k).folder,'/',fldrs3(k).name]);
-                % check if name has been written
-                if ~isempty(MERDAT(i).bname)
-                    MERDAT(i).bname = [hdr.Network,'.',hdr.Station,'.',...
-                        hdr.Location,'.',hdr.Channel]
-                end
-                % check name matches
-                if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
-                        hdr.Location,'.',hdr.Channel])
-                    % save data
-                    if isempty(MERDAT(i).dat(j).freq) % first iteration
-                        MERDAT(i).dat(j).freq = psd.freq;
-                        MERDAT(i).dat(j).lat = hdr.Latitude;
-                        MERDAT(i).dat(j).lon = hdr.Longitude;
-                        MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
-                            'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
-                        MERDAT(i).dat(j).p50 = psd.perc50;
-                        MERDAT(i).dat(j).p95 = psd.perc95;
-                    elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
-                        MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat hdr.Latitude];
-                        MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon hdr.Longitude];
-                        MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
-                            datetime(hdr.StartTime,'InputFormat',...
-                            'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
-                        MERDAT(i).dat(j).p50 = [MERDAT(i).dat(j).p50 psd.perc50];
-                        MERDAT(i).dat(j).p95 = [MERDAT(i).dat(j).p95 psd.perc95];
-                    else
-                        error(['!!!Unable to join ',fldrs3(k).folder,'/',...
-                            fldrs3(k).name,' to existing data!!'])
+            if ~isempty(fldrs3)
+                % intialize the dat struct
+                MERDAT(i).dat(j).freq = [];
+                % get files themselves
+                for k = 1:length(fldrs3) % time level
+                    % read data
+                    [hdr, psd] = readmhpsd([fldrs3(k).folder,'/',fldrs3(k).name]);
+                    % check if name has been written
+                    if isempty(MERDAT(i).bname)
+                        MERDAT(i).bname = [hdr.Network,'.',hdr.Station,'.',...
+                            hdr.Location,'.',hdr.Channel]
                     end
-                else
-                    error(['!!!File ',fldrs3(k).folder,'/',fldrs3(k).name,...
-                        ' does not match buoy name ',MERDAT(i).bname,'!!'])
+                    % check name matches
+                    if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
+                            hdr.Location,'.',hdr.Channel])
+                        % save data
+                        if isempty(MERDAT(i).dat(j).freq) % first iteration
+                            MERDAT(i).dat(j).freq = psd.freq;
+                            MERDAT(i).dat(j).lat = hdr.Latitude;
+                            MERDAT(i).dat(j).lon = hdr.Longitude;
+                            MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
+                                'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
+                            MERDAT(i).dat(j).p50 = psd.perc50;
+                            MERDAT(i).dat(j).p95 = psd.perc95;
+                        elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
+                            MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat hdr.Latitude];
+                            MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon hdr.Longitude];
+                            MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
+                                datetime(hdr.StartTime,'InputFormat',...
+                                'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
+                            MERDAT(i).dat(j).p50 = [MERDAT(i).dat(j).p50 psd.perc50];
+                            MERDAT(i).dat(j).p95 = [MERDAT(i).dat(j).p95 psd.perc95];
+                        else
+                            error(['!!!Unable to join ',fldrs3(k).folder,'/',...
+                                fldrs3(k).name,' to existing data!!'])
+                        end
+                    else
+                        error(['!!!File ',fldrs3(k).folder,'/',fldrs3(k).name,...
+                            ' does not match buoy name ',MERDAT(i).bname,'!!'])
+                    end
                 end
+                % report
+                disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
+                    num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
+                    datestr(MERDAT(i).dat(j).time(1)),' for buoy ',MERDAT(i).bname,'...']);
             end
-            % report
-            disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
-                num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
-                datestr(tmp),' for buoy ',MERDAT(i).bname,'...']);
         end
         disp('');
     end
