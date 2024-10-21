@@ -122,6 +122,30 @@ if makeplots
     load coast
     clat = lat; clon = lon; 
     clear lat lon;
-    % make plot with coastline and track
-    % make plot of heatmap with data
+    for i = 1:length(MERDAT)
+        for j = 1:length(MERDAT(i).dat)
+            % make plot with coastline and track
+            % make plot of depth profile
+            % make plot of average noise spectra
+            % make plot of heatmap with data
+            hf = figure; ha = axes(hf);
+            hp = pcolor( ...
+                ha, ...
+                MERDAT(i).dat(j).time, ...
+                MERDAT(i).dat(j).freq, ...
+                MERDAT(i).dat(j).p95, ...
+                'EdgeColor','none',...
+                'FaceColor','interp');
+            ha.YLabel.String = 'Frequency (Hz)';
+            ha.Title.String = [MERDAT(i).bname,' ',...
+                datestr(MERDAT(i).dat(j).time(1)),'->',...
+                datestr(MERDAT(i).dat(j).time(end))];
+            ha.YScale = 'log';
+            ha.YGrid = "on"; ha.YMinorGrid = "on"; ha.YMinorTick = "on"; 
+            ha.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+            % save onto larger complete grid
+        end
+        % plot all the data for that buoy
+    end
+    % make map of all the buoys together
 end
