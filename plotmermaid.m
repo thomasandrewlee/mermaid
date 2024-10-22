@@ -72,7 +72,7 @@ else
                     % check if name has been written
                     if isempty(MERDAT(i).bname)
                         MERDAT(i).bname = [hdr.Network,'.',hdr.Station,'.',...
-                            hdr.Location,'.',hdr.Channel]
+                            hdr.Location,'.',hdr.Channel];
                     end
                     % check name matches
                     if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
@@ -80,15 +80,15 @@ else
                         % save data
                         if isempty(MERDAT(i).dat(j).freq) % first iteration
                             MERDAT(i).dat(j).freq = psd.freq;
-                            MERDAT(i).dat(j).lat = hdr.Latitude;
-                            MERDAT(i).dat(j).lon = hdr.Longitude;
+                            MERDAT(i).dat(j).lat = str2double(hdr.Latitude);
+                            MERDAT(i).dat(j).lon = str2double(hdr.Longitude);
                             MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
                                 'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
                             MERDAT(i).dat(j).p50 = psd.perc50;
                             MERDAT(i).dat(j).p95 = psd.perc95;
                         elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
-                            MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat hdr.Latitude];
-                            MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon hdr.Longitude];
+                            MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat str2double(hdr.Latitude)];
+                            MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon str2double(hdr.Longitude)];
                             MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
                                 datetime(hdr.StartTime,'InputFormat',...
                                 'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
@@ -117,35 +117,109 @@ else
 end
 
 %% plot data if desired
-if makeplots 
+if makeplots  
     % load coast
     load coast
     clat = lat; clon = lon; 
     clear lat lon;
     for i = 1:length(MERDAT)
+        % make station directory
+        c_dirtmp = [MERDAT(i).bname,'/'];
+        if ~isfolder([c_output,c_dirtmp])
+            mkdir([c_output,c_dirtmp]);
+        end
+        % initialize holders for full dive data
+        spect_all_95 = [];
+        spect_all_50 = [];
+        time_all = []; freq_all = [];
+        lat_all = []; lon_all = [];
+        % loop over each dive and plot the data
         for j = 1:length(MERDAT(i).dat)
             % make plot with coastline and track
-            % make plot of depth profile
-            % make plot of average noise spectra
-            % make plot of heatmap with data
-            hf = figure; ha = axes(hf);
-            hp = pcolor( ...
-                ha, ...
-                MERDAT(i).dat(j).time, ...
-                MERDAT(i).dat(j).freq, ...
-                MERDAT(i).dat(j).p95, ...
-                'EdgeColor','none',...
-                'FaceColor','interp');
-            ha.YLabel.String = 'Frequency (Hz)';
-            ha.Title.String = [MERDAT(i).bname,' ',...
-                datestr(MERDAT(i).dat(j).time(1)),'->',...
-                datestr(MERDAT(i).dat(j).time(end))];
-            ha.YScale = 'log';
-            ha.YGrid = "on"; ha.YMinorGrid = "on"; ha.YMinorTick = "on"; 
-            ha.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
-            % save onto larger complete grid
+            hf = plottrack(MERDAT(i).dat(j).lat,MERDAT(i).dat(j).lon, ...
+                MERDAT(i).dat(j).time,MERDAT(i).bname,clat,clon);
+            c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
+            savefig([c_output,c_dirtmp,c_time,'_track'],hf,'pdf')
+            % make plot of heatmap and periodogram with data
+            if length(MERDAT(i).dat(j).time)>1
+                [hfs95,hfp95] = plotspects(MERDAT(i).dat(j).time,...
+                    MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p95,MERDAT(i).bname);
+                [hfs50,hfp50] = plotspects(MERDAT(i).dat(j).time,...
+                    MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname);
+                % save figure
+                savefig([c_output,c_dirtmp,c_time,'_s95'],hfs95,'pdf')
+                savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50,'pdf')
+                savefig([c_output,c_dirtmp,c_time,'_p95'],hfp95,'pdf')
+                savefig([c_output,c_dirtmp,c_time,'_p50'],hfp50,'pdf')
+            end
+            % save spect and track onto larger complete grid
+            nblock = nan(length(MERDAT(i).dat(j).freq),1);
+            spect_all_95 = [spect_all_95 nblock MERDAT(i).dat(j).p95];
+            spect_all_50 = [spect_all_50 nblock MERDAT(i).dat(j).p50];
+            time_all = [time_all datenum(NaN) MERDAT(i).dat(j).time];
+            lat_all = [lat_all NaN MERDAT(i).dat(j).lat];
+            lon_all = [lon_all NaN MERDAT(i).dat(j).lon];
+            if isempty(freq_all)
+                freq_all = MERDAT(i).dat(j).freq;
+            elseif sum(freq_all==MERDAT(i).dat(j).freq)<length(freq_all)
+                error(['Frequencies do not match! i=',num2str(i),', j=',num2str(j)])
+            end
         end
         % plot all the data for that buoy
+        hf = plottrack(lat_all,lon_all,time_all,MERDAT(i).bname,clat,clon);
+        savefig(hf,[c_output,MERDAT(i).bname,'_track.pdf'])
+        % make plot of heatmap and periodogram with data
+        [hfs95,hfp95] = plotspects(time_all,freq_all,spect_all_95,MERDAT(i).bname);
+        [hfs50,hfp50] = plotspects(time_all,freq_all,spect_all_50,MERDAT(i).bname);
+        % save figure
+        savefig(hfs95,[c_output,MERDAT(i).bname,'_s95.pdf'])
+        savefig(hfs50,[c_output,MERDAT(i).bname,'_s50.pdf'])
+        savefig(hfp95,[c_output,MERDAT(i).bname,'_p95.pdf'])
+        savefig(hfp50,[c_output,MERDAT(i).bname,'_p50.pdf'])
     end
     % make map of all the buoys together
+end
+
+%%%%%%% some inline functions %%%%%%%%%%%%%%%%%%%%%%
+
+function [hf1, hf2] = plotspects(t,f,D,name)
+    % spectrogram
+    hf1 = figure; ha1 = axes(hf1);
+    hp1 = pcolor(ha1,t,f,D,...
+        'EdgeColor','none',...
+        'FaceColor','interp');
+    ha1.YLabel.String = 'Frequency (Hz)';
+    ha1.Title.String = [name,' ',...
+        datestr(t(1)),'->',datestr(t(end))];
+    ha1.YScale = 'log';
+    ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
+    ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+    % spectra
+    hf2= figure; ha2 = axes(hf2);
+    hp2 = plot(ha2,f,median(D,2,"omitmissing"));
+    ha2.XLabel.String = 'Frequency (Hz)';
+    ha2.Title.String = [name,' ',...
+        datestr(t(1)),'->',datestr(t(end))];
+    ha2.XScale = 'log';
+    ha2.XGrid = "on"; ha2.YMinorGrid = "on"; ha2.XMinorTick = "on"; 
+    ha2.XTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+end
+
+function hf = plottrack(lat,lon,time,name,clat,clon)
+    % make a plot the tracks of a buoy and the coast (scaled appropriately)
+    % plot coast
+    hf = figure; ha = axes(hf);
+    hp = plot(clon,clat,'k');
+    ha.Title.String = name;
+    hold on
+    % plot lat and lon with time color
+    timeval = datenum(time);
+    scatter(ha,lon,lat,10,timeval,'MarkerFaceColor','flat');
+    cb = colorbar('TickLabels',datestr(timeval));
+    % determine bounds and set them
+    axis(ha,'equal');
+    latrange = max([max(lat)-min(lat), 5]);
+    lonrange = max([max(lon)-min(lon), 5]);
+    xlim(ha, [min(lon)-lonrange*0.5, max(lon)+lonrange*0.5]);
+    ylim(ha, [min(lat)-latrange*0.5, max(lat)+latrange*0.5]);
 end
