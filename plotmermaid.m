@@ -185,16 +185,18 @@ if makeplots
         % plot all the data for that buoy
         if ~isempty(lat_buoy)
             hf = plottrack(lat_buoy,lon_buoy,time_buoy,MERDAT(i).bname,clat,clon);
-            savefig([c_output,MERDAT(i).bname,'_track'],hf.Number,'pdf')
+            fnametmp = MERDAT(i).bname;
+            fnametmp(fnametmp=='.') = '_';
+            savefig([c_output,fnametmp,'_track'],hf.Number,'pdf','-rgb','-c0.1')
             % make plot of heatmap and periodogram with data
             if length(time_buoy)>1
                 [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname);
                 [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname);
                 % save figure
-                savefig([c_output,MERDAT(i).bname,'_s95'],hfs95.Number,'pdf')
-                savefig([c_output,MERDAT(i).bname,'_s50'],hfs50.Number,'pdf')
-                savefig([c_output,MERDAT(i).bname,'_p95'],hfp95.Number,'pdf')
-                savefig([c_output,MERDAT(i).bname,'_p50'],hfp50.Number,'pdf')
+                savefig([c_output,fnametmp,'_s95'],hfs95.Number,'pdf')
+                savefig([c_output,fnametmp,'_s50'],hfs50.Number,'pdf')
+                savefig([c_output,fnametmp,'_p95'],hfp95.Number,'pdf')
+                savefig([c_output,fnametmp,'_p50'],hfp50.Number,'pdf')
             end
         end
         % save combined buoy data
@@ -204,7 +206,7 @@ if makeplots
         lat_all{i} = lat_buoy; lon_all{i} = lon_buoy;
     end
     % make map of all the buoys together
-    
+
     for i = 1:length(lon_all)
     end
 end
@@ -212,6 +214,10 @@ end
 %%%%%%% some inline functions %%%%%%%%%%%%%%%%%%%%%%
 
 function [hf1, hf2] = plotspects(t,f,D,name)
+    % check time type
+    if strcmpi(class(t),'double')
+        t = datetime(t,'ConvertFrom','datenum');
+    end
     % spectrogram
     hf1 = figure; ha1 = axes(hf1);
     hp1 = pcolor(ha1,t,f,D,...
@@ -222,7 +228,8 @@ function [hf1, hf2] = plotspects(t,f,D,name)
         datestr(t(1)),'->',datestr(t(end))];
     ha1.YScale = 'log';
     ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
-    ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+    ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
+    colorbar(ha1);
     % spectra
     hf2= figure; ha2 = axes(hf2);
     hp2 = plot(ha2,f,median(D,2,"omitmissing"));
@@ -244,7 +251,12 @@ function hf = plottrack(lat,lon,time,name,clat,clon)
     % plot lat and lon with time color
     timeval = datenum(time);
     scatter(ha,lon,lat,10,timeval,'MarkerFaceColor','flat');
-    cb = colorbar('TickLabels',datestr(timeval));
+    if length(timeval)>10
+        idxtmp = round(linspace(1,length(timeval),10));
+    else
+        idxtmp = 1:length(timeval);
+    end
+    cb = colorbar('Ticks',timeval(idxtmp),'TickLabels',datestr(timeval(idxtmp)));
     % determine bounds and set them
     axis(ha,'equal');
     latrange = max([max(lat)-min(lat), 5]);
