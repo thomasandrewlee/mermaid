@@ -148,7 +148,7 @@ if makeplots
                     MERDAT(i).dat(j).time,MERDAT(i).bname,clat,clon);
                 c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
                 savefig([c_output,c_dirtmp,c_time,'_track'],hf.Number,'pdf')
-                close hf
+                close(hf)
                 % make plot of heatmap and periodogram with data
                 if length(MERDAT(i).dat(j).time)>1
                     [hfs95,hfp95] = plotspects(MERDAT(i).dat(j).time,...
@@ -160,7 +160,7 @@ if makeplots
                     savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
                     savefig([c_output,c_dirtmp,c_time,'_p95'],hfp95.Number,'pdf')
                     savefig([c_output,c_dirtmp,c_time,'_p50'],hfp50.Number,'pdf')
-                    close hfs95 hfs50 hps95 hps50
+                    close([hfs95, hfs50, hfp95, hfp50])
                 end
                 % save spect and track onto larger complete grid
                 if isempty(freq_buoy)
@@ -183,16 +183,20 @@ if makeplots
             end
         end
         % plot all the data for that buoy
-        hf = plottrack(lat_buoy,lon_buoy,time_buoy,MERDAT(i).bname,clat,clon);
-        savefig([c_output,MERDAT(i).bname,'_track'],hf.Number,'pdf')
-        % make plot of heatmap and periodogram with data
-        [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname);
-        [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname);
-        % save figure
-        savefig([c_output,MERDAT(i).bname,'_s95'],hfs95.Number,'pdf')
-        savefig([c_output,MERDAT(i).bname,'_s50'],hfs50.Number,'pdf')
-        savefig([c_output,MERDAT(i).bname,'_p95'],hfp95.Number,'pdf')
-        savefig([c_output,MERDAT(i).bname,'_p50'],hfp50.Number,'pdf')
+        if ~isempty(lat_buoy)
+            hf = plottrack(lat_buoy,lon_buoy,time_buoy,MERDAT(i).bname,clat,clon);
+            savefig([c_output,MERDAT(i).bname,'_track'],hf.Number,'pdf')
+            % make plot of heatmap and periodogram with data
+            if length(time_buoy)>1
+                [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname);
+                [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname);
+                % save figure
+                savefig([c_output,MERDAT(i).bname,'_s95'],hfs95.Number,'pdf')
+                savefig([c_output,MERDAT(i).bname,'_s50'],hfs50.Number,'pdf')
+                savefig([c_output,MERDAT(i).bname,'_p95'],hfp95.Number,'pdf')
+                savefig([c_output,MERDAT(i).bname,'_p50'],hfp50.Number,'pdf')
+            end
+        end
         % save combined buoy data
         spect_all_95{i} = spect_buoy_95;
         spect_all_50{i} = spect_buoy_50;
@@ -200,6 +204,9 @@ if makeplots
         lat_all{i} = lat_buoy; lon_all{i} = lon_buoy;
     end
     % make map of all the buoys together
+    
+    for i = 1:length(lon_all)
+    end
 end
 
 %%%%%%% some inline functions %%%%%%%%%%%%%%%%%%%%%%
