@@ -34,6 +34,8 @@ else
     MERDAT.dat.time = []; % datetime (N pts)
     MERDAT.dat.p95 = []; % psd MxN
     MERDAT.dat.p50 = [];
+    % copernicus variables to add:
+    MERDAT.dat.XXX = [];
     
     %% read file structure
     % read mermaid dir
@@ -187,7 +189,7 @@ if makeplots
             hf = plottrack(lat_buoy,lon_buoy,time_buoy,MERDAT(i).bname,clat,clon);
             fnametmp = MERDAT(i).bname;
             fnametmp(fnametmp=='.') = '_';
-            savefig([c_output,fnametmp,'_track'],hf.Number,'pdf','-rgb','-c0.1')
+            savefig([c_output,fnametmp,'_track'],hf.Number,'pdf')
             % make plot of heatmap and periodogram with data
             if length(time_buoy)>1
                 [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname);
