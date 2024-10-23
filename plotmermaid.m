@@ -34,8 +34,6 @@ else
     MERDAT.dat.time = []; % datetime (N pts)
     MERDAT.dat.p95 = []; % psd MxN
     MERDAT.dat.p50 = [];
-    % copernicus variables to add:
-    MERDAT.dat.XXX = [];
     
     %% read file structure
     % read mermaid dir
@@ -208,9 +206,28 @@ if makeplots
         lat_all{i} = lat_buoy; lon_all{i} = lon_buoy;
     end
     % make map of all the buoys together
-
+    hf = figure; ha = axes(hf);
+    hp = plot(clon,clat,'k');
+    ha.Title.String = "All Buoys";
+    hold on
     for i = 1:length(lon_all)
+        timeval = datenum(time_all{i});
+        scatter(ha,lon_all{i},lat_all{i},10,timeval,'MarkerFaceColor','flat');
     end
+    tbar = linspace(min(cellfun(@min,time_all)),max(cellfun(@max,time_all)),10);
+    clim(ha,[tbar(1), tbar(end)])
+    cb = colorbar('Ticks',tbar,'TickLabels',datestr(tbar));
+    % determine bounds and set them
+    axis(ha,'equal');
+    minlat = min(cellfun(@min,lat_all));
+    maxlat = max(cellfun(@max,lat_all));
+    minlon = min(cellfun(@min,lon_all));
+    maxlon = max(cellfun(@max,lon_all));
+    latrange = min([maxlat - minlat, 5]);
+    lonrange = min([maxlon - minlon, 5]);
+    xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
+    ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
+    savefig([c_output,'all_buoy_map'],hf.Number,'pdf')
 end
 
 %%%%%%% some inline functions %%%%%%%%%%%%%%%%%%%%%%
