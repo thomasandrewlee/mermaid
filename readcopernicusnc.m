@@ -135,7 +135,7 @@ for i = 1:length(MERDAT)
     MERflds = fields(MERDAT(i).dat);
     if length(MERflds)==6 % original (time,lat,lon,freq,p95,p90)
         MERDAT(i).dat(1).VCMX = []; % wave max height
-        MERDAT(i).dat(1).VCM0 = []; % wave significant height
+        MERDAT(i).dat(1).VHM0 = []; % wave significant height
         MERDAT(i).dat(1).VHM0_SW1 = []; % primary swell wave sig hght (m)
         MERDAT(i).dat(1).VHM0_SW2 = []; % secondary swell wave sig hght
         MERDAT(i).dat(1).VHM0_WW = []; % wind wave sig hght
@@ -153,9 +153,9 @@ for i = 1:length(MERDAT)
     % set the dirname
     c_dirnametmp = [c_MERDAT_plots,MERDAT(i).bname,'/'];
     % intialize buoy-wide data
-    tbuoy = []; VCMX = []; VCM0 = [];
+    tbuoy = []; VCMX = []; VHM0 = [];
     VHM0_SW1 = []; VHM0_SW2 = []; VHM0_WW = [];
-    VDMR_SW1 = []; VDMR_SW2 = []; VDMR_WW = [];
+    VMDR_SW1 = []; VMDR_SW2 = []; VMDR_WW = [];
     VTM01_SW1 = []; VTM01_SW2 = []; VTM01_WW = [];
     % loop over dives
     for j = 1:length(MERDAT(i).dat)
@@ -173,20 +173,20 @@ for i = 1:length(MERDAT)
                 % associate over variables
                 Cidx = find(cellfun(@(c) strcmpi(c,'VCMX'),{COPERNICUS.Variables.Name}));
                 MERDAT(i).dat(j).VCMX(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
-                Cidx = find(cellfun(@(c) strcmpi(c,'VCM0'),{COPERNICUS.Variables.Name}));
-                MERDAT(i).dat(j).VCM0(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
+                Cidx = find(cellfun(@(c) strcmpi(c,'VHM0'),{COPERNICUS.Variables.Name}));
+                MERDAT(i).dat(j).VHM0(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                 Cidx = find(cellfun(@(c) strcmpi(c,'VHM0_SW1'),{COPERNICUS.Variables.Name}));
                 MERDAT(i).dat(j).VHM0_SW1(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                 Cidx = find(cellfun(@(c) strcmpi(c,'VHM0_SW2'),{COPERNICUS.Variables.Name}));
                 MERDAT(i).dat(j).VHM0_SW2(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                 Cidx = find(cellfun(@(c) strcmpi(c,'VHM0_WW'),{COPERNICUS.Variables.Name}));
                 MERDAT(i).dat(j).VHM0_WW(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
-                Cidx = find(cellfun(@(c) strcmpi(c,'VDMR_SW1'),{COPERNICUS.Variables.Name}));
-                MERDAT(i).dat(j).VDMR_SW1(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
-                Cidx = find(cellfun(@(c) strcmpi(c,'VDMR_SW2'),{COPERNICUS.Variables.Name}));
-                MERDAT(i).dat(j).VDMR_SW2(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
-                Cidx = find(cellfun(@(c) strcmpi(c,'VDMR_WW'),{COPERNICUS.Variables.Name}));
-                MERDAT(i).dat(j).VDMR_WW(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
+                Cidx = find(cellfun(@(c) strcmpi(c,'VMDR_SW1'),{COPERNICUS.Variables.Name}));
+                MERDAT(i).dat(j).VMDR_SW1(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
+                Cidx = find(cellfun(@(c) strcmpi(c,'VMDR_SW2'),{COPERNICUS.Variables.Name}));
+                MERDAT(i).dat(j).VMDR_SW2(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
+                Cidx = find(cellfun(@(c) strcmpi(c,'VMDR_WW'),{COPERNICUS.Variables.Name}));
+                MERDAT(i).dat(j).VMDR_WW(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                 Cidx = find(cellfun(@(c) strcmpi(c,'VTM01_SW1'),{COPERNICUS.Variables.Name}));
                 MERDAT(i).dat(j).VTM01_SW1(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                 Cidx = find(cellfun(@(c) strcmpi(c,'VTM01_SW2'),{COPERNICUS.Variables.Name}));
@@ -195,13 +195,13 @@ for i = 1:length(MERDAT)
                 MERDAT(i).dat(j).VTM01_WW(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
             else
                 MERDAT(i).dat(j).VCMX(k) = NaN;
-                MERDAT(i).dat(j).VCM0(k) = NaN;
+                MERDAT(i).dat(j).VHM0(k) = NaN;
                 MERDAT(i).dat(j).VHM0_SW1(k) = NaN;
                 MERDAT(i).dat(j).VHM0_SW2(k) = NaN;
                 MERDAT(i).dat(j).VHM0_WW(k) = NaN;
-                MERDAT(i).dat(j).VDMR_SW1(k) = NaN;
-                MERDAT(i).dat(j).VDMR_SW2(k) = NaN;
-                MERDAT(i).dat(j).VDMR_WW(k) = NaN;
+                MERDAT(i).dat(j).VMDR_SW1(k) = NaN;
+                MERDAT(i).dat(j).VMDR_SW2(k) = NaN;
+                MERDAT(i).dat(j).VMDR_WW(k) = NaN;
                 MERDAT(i).dat(j).VTM01_SW1(k) = NaN;
                 MERDAT(i).dat(j).VTM01_SW2(k) = NaN;
                 MERDAT(i).dat(j).VTM01_WW(k) = NaN;
@@ -211,29 +211,29 @@ for i = 1:length(MERDAT)
         if isempty(tbuoy)
             tbuoy = [datenum(MERDAT(i).dat(j).time)]; 
             VCMX = [MERDAT(i).dat(j).VCMX]; 
-            VCM0 = [MERDAT(i).dat(j).VCM0];
+            VHM0 = [MERDAT(i).dat(j).VHM0];
             VHM0_SW1 = [MERDAT(i).dat(j).VHM0_SW1]; 
             VHM0_SW2 = [MERDAT(i).dat(j).VHM0_SW2]; 
             VHM0_WW = [MERDAT(i).dat(j).VHM0_WW];
-            VDMR_SW1 = [MERDAT(i).dat(j).VDMR_SW1]; 
-            VDMR_SW2 = [MERDAT(i).dat(j).VDMR_SW2]; 
-            VDMR_WW = [MERDAT(i).dat(j).VDMR_WW];
+            VMDR_SW1 = [MERDAT(i).dat(j).VMDR_SW1]; 
+            VMDR_SW2 = [MERDAT(i).dat(j).VMDR_SW2]; 
+            VMDR_WW = [MERDAT(i).dat(j).VMDR_WW];
             VTM01_SW1 = [MERDAT(i).dat(j).VTM01_SW1]; 
             VTM01_SW2 = [MERDAT(i).dat(j).VTM01_SW2]; 
             VTM01_WW = [MERDAT(i).dat(j).VTM01_WW];
         else
             tbuoy = [tbuoy; tbuoy(end); datenum(MERDAT(i).dat(j).time)]; 
             VCMX = [VCMX NaN MERDAT(i).dat(j).VCMX]; 
-            VCM0 = [VCM0 NaN MERDAT(i).dat(j).VCM0];
+            VHM0 = [VHM0 NaN MERDAT(i).dat(j).VHM0];
             VHM0_SW1 = [VHM0_SW1 NaN MERDAT(i).dat(j).VHM0_SW1]; 
             VHM0_SW2 = [VHM0_SW2 NaN MERDAT(i).dat(j).VHM0_SW2]; 
             VHM0_WW = [VHM0_WW NaN MERDAT(i).dat(j).VHM0_WW];
-            VDMR_SW1 = [VDMR_SW1 NaN MERDAT(i).dat(j).VDMR_SW1]; 
-            VDMR_SW2 = [VDMR_SW2 NaN MERDAT(i).dat(j).VDMR_SW2]; 
-            VDMR_WW = [VDMR_WW NaN MERDAT(i).dat(j).VDMR_WW];
+            VMDR_SW1 = [VMDR_SW1 NaN MERDAT(i).dat(j).VMDR_SW1]; 
+            VMDR_SW2 = [VMDR_SW2 NaN MERDAT(i).dat(j).VMDR_SW2]; 
+            VMDR_WW = [VMDR_WW NaN MERDAT(i).dat(j).VMDR_WW];
             VTM01_SW1 = [VTM01_SW1 NaN MERDAT(i).dat(j).VTM01_SW1]; 
-            VTM01_SW2 = [VTM01_SW2 NaNMERDAT(i).dat(j).VTM01_SW2]; 
-            VTM01_WW = [VTM01_SWW NaNMERDAT(i).dat(j).VTM01_WW];
+            VTM01_SW2 = [VTM01_SW2 NaN MERDAT(i).dat(j).VTM01_SW2]; 
+            VTM01_WW = [VTM01_WW NaN MERDAT(i).dat(j).VTM01_WW];
         end
         % make plots for individual dives
         hf = figure; 
@@ -244,15 +244,15 @@ for i = 1:length(MERDAT)
         plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0_SW2);
         plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0_WW);
          plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VCMX);
-        plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VCM0);
+        plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0);
         ha1.Title.String = 'Heights (m)';
         legend(ha1,'SW1','SW2','WW','Max','SigHght');
         % plot the directions
         ha2 = subplot(3,1,3);
-        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VDMR_SW1);
+        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_SW1);
         hold(ha2,'on');
-        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VDMR_SW2);
-        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VDMR_WW);
+        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_SW2);
+        plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_WW);
         ha2.Title.String = 'Directions (deg)';
         legend(ha2,'SW1','SW2','WW');
         % plot the periods
@@ -265,7 +265,7 @@ for i = 1:length(MERDAT)
         legend(ha3,'SW1','SW2','WW');
         % save figure
         c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
-        savefig([c_dirname_tmp,c_time,'_copernicus'],hf.Number,'pdf');
+        savefig([c_dirnametmp,c_time,'_copernicus'],hf.Number,'pdf');
         close(hf);
     end
     % make plot for each buoy
@@ -277,15 +277,15 @@ for i = 1:length(MERDAT)
     plot(ha1,tbuoy,VHM0_SW2);
     plot(ha1,tbuoy,VHM0_WW);
     plot(ha1,tbuoy,VCMX);
-    plot(ha1,tbuoy,VCM0);
+    plot(ha1,tbuoy,VHM0);
     ha1.Title.String = 'Heights (m)';
     legend(ha1,'SW1','SW2','WW','Max','SigHght');
     % plot the directions
     ha2 = subplot(3,1,3);
-    plot(ha2,tbuoy,VDMR_SW1);
+    plot(ha2,tbuoy,VMDR_SW1);
     hold(ha2,'on');
-    plot(ha2,tbuoy,VDMR_SW2);
-    plot(ha2,tbuoy,VDMR_WW);
+    plot(ha2,tbuoy,VMDR_SW2);
+    plot(ha2,tbuoy,VMDR_WW);
     ha2.Title.String = 'Directions (deg)';
     legend(ha2,'SW1','SW2','WW');
     % plot the directions
@@ -302,3 +302,5 @@ for i = 1:length(MERDAT)
     savefig([c_MERDAT_plots,fnametmp,'_copernicus'],hf.Number,'pdf');
     close(hf);
 end
+% save new MERDAT
+save([c_MERDAT(1:end-4),'_COPERNICUS.mat'],'MERDAT','-v7.3');
