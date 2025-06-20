@@ -1,11 +1,16 @@
 % readcopernicusnc.m
 % This script will read a copernicus marine netcdf .nc file downloaded
 % using the CLI tool: https://help.marine.copernicus.eu/en/articles/7972861-copernicus-marine-toolbox-cli-subset
+%   conda activate copernicus marine
+%   
 % This is the dataset this was made for: 
 % https://data.marine.copernicus.eu/product/MEDSEA_ANALYSISFORECAST_WAV_006_017/download
 %
 % Created by: Thomas Lee
 % Created on: 10/22/2024
+%
+% Last Modified: 6/19/2025
+% - changed data read in to be variable-by-variable on different files
 
 %% init
 close all
@@ -14,18 +19,21 @@ clc
 
 %% settings
 % netcdf file
-c_ncfile = '/Users/tl7869/Research/mermaid/cmems_mod_med_wav_anfc_4.2km_PT1H-i_multi-vars_2.00E-8.96E_39.02N-43.98N_2021-12-01-2023-05-01.nc';
-c_output = '/Users/tl7869/Desktop/CopernicusWave/';
-c_savefile = [c_output,'COPERNICUS_TEST.mat'];
-c_MERDAT = '/Users/tl7869/Desktop/MERMAID_Plots/MERDAT_TEST.mat'; % MERDAT file to add data to
+usr_str = '/Users/tl7869/';
+nc_dir = false; % directory of nc files with one variable each
+% c_ncfile = [usr_str,'Research/copernicusdata/copernicus_subset_med_2021_25/'];
+c_ncfile = '/Users/tl7869/Research/copernicusdata/cmems_mod_med_wav_myint_4.2km_PT1H-i_multi-vars_0.92W-9.00E_35.31N-44.77N_2021-09-29-2025-05-31.nc';
+c_output = [usr_str,'Desktop/CopernicusWaveNew/'];
+c_savefile = [c_output,'COPERNICUS_TEST_2021_25.mat'];
+c_MERDAT = [usr_str,'Desktop/MERMAID_Plots_new/MERDAT_TEST_new.mat']; % MERDAT file to add data to
 % plotting
 makeMERDATplots = true;
-c_MERDAT_plots = '/Users/tl7869/Desktop/MERMAID_Plots/';
-makemaps = true;
+c_MERDAT_plots = [usr_str,'Desktop/MERMAID_Plots_new/'];
+makemaps = false;
 maptstep = hours(3);
-mapvars = {'VHM0_SW1'};
+mapvars = {'VHM0'};
 % association
-doassociation = false;
+doassociation = true;
 posdiffmax = 0.1; % degrees distance
 timediffmax = hours(24); % maximum time a copernicus data point can be from MERDAT
 
@@ -141,7 +149,7 @@ if doassociation
         % check if coprernicus fields exist, if not add them
         MERflds = fields(MERDAT(i).dat);
         if length(MERflds)==6 % original (time,lat,lon,freq,p95,p90)
-            MERDAT(i).dat(1).VCMX = []; % wave max height
+            % MERDAT(i).dat(1).VCMX = []; % wave max height
             MERDAT(i).dat(1).VHM0 = []; % wave significant height
             MERDAT(i).dat(1).VHM0_SW1 = []; % primary swell wave sig hght (m)
             MERDAT(i).dat(1).VHM0_SW2 = []; % secondary swell wave sig hght
@@ -160,7 +168,9 @@ if doassociation
         % set the dirname
         c_dirnametmp = [c_MERDAT_plots,MERDAT(i).bname,'/'];
         % intialize buoy-wide data
-        tbuoy = []; VCMX = []; VHM0 = [];
+        tbuoy = []; 
+        % VCMX = []; 
+        VHM0 = [];
         VHM0_SW1 = []; VHM0_SW2 = []; VHM0_WW = [];
         VMDR_SW1 = []; VMDR_SW2 = []; VMDR_WW = [];
         VTM01_SW1 = []; VTM01_SW2 = []; VTM01_WW = [];
@@ -179,8 +189,8 @@ if doassociation
                     % check if the data exists
                     if (posdiff<=posdiffmax) && (tdiff<=timediffmax)
                         % associate over variables
-                        Cidx = find(cellfun(@(c) strcmpi(c,'VCMX'),{COPERNICUS.Variables.Name}));
-                        MERDAT(i).dat(j).VCMX(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
+                        % Cidx = find(cellfun(@(c) strcmpi(c,'VCMX'),{COPERNICUS.Variables.Name}));
+                        % MERDAT(i).dat(j).VCMX(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                         Cidx = find(cellfun(@(c) strcmpi(c,'VHM0'),{COPERNICUS.Variables.Name}));
                         MERDAT(i).dat(j).VHM0(k) = COPERNICUS.Variables(Cidx).dat(lonidx,latidx,tidx);
                         Cidx = find(cellfun(@(c) strcmpi(c,'VHM0_SW1'),{COPERNICUS.Variables.Name}));
@@ -218,7 +228,7 @@ if doassociation
                 % save data for plotting full time series later
                 if isempty(tbuoy)
                     tbuoy = [datenum(MERDAT(i).dat(j).time)]; 
-                    VCMX = [MERDAT(i).dat(j).VCMX]; 
+                    % VCMX = [MERDAT(i).dat(j).VCMX]; 
                     VHM0 = [MERDAT(i).dat(j).VHM0];
                     VHM0_SW1 = [MERDAT(i).dat(j).VHM0_SW1]; 
                     VHM0_SW2 = [MERDAT(i).dat(j).VHM0_SW2]; 
@@ -231,7 +241,7 @@ if doassociation
                     VTM01_WW = [MERDAT(i).dat(j).VTM01_WW];
                 else
                     tbuoy = [tbuoy; tbuoy(end); datenum(MERDAT(i).dat(j).time)]; 
-                    VCMX = [VCMX NaN MERDAT(i).dat(j).VCMX]; 
+                    % VCMX = [VCMX NaN MERDAT(i).dat(j).VCMX]; 
                     VHM0 = [VHM0 NaN MERDAT(i).dat(j).VHM0];
                     VHM0_SW1 = [VHM0_SW1 NaN MERDAT(i).dat(j).VHM0_SW1]; 
                     VHM0_SW2 = [VHM0_SW2 NaN MERDAT(i).dat(j).VHM0_SW2]; 
@@ -251,10 +261,11 @@ if doassociation
                 hold(ha1,'on');
                 plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0_SW2);
                 plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0_WW);
-                 plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VCMX);
+                %plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VCMX);
                 plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0);
                 ha1.Title.String = 'Heights (m)';
-                legend(ha1,'SW1','SW2','WW','Max','SigHght');
+                %legend(ha1,'SW1','SW2','WW','Max','SigHght');
+                legend(ha1,'SW1','SW2','WW','SigHght');
                 % plot the directions
                 ha2 = subplot(3,1,3);
                 plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_SW1);
@@ -285,10 +296,11 @@ if doassociation
         hold(ha1,'on');
         plot(ha1,tbuoy,VHM0_SW2);
         plot(ha1,tbuoy,VHM0_WW);
-        plot(ha1,tbuoy,VCMX);
+        %plot(ha1,tbuoy,VCMX);
         plot(ha1,tbuoy,VHM0);
         ha1.Title.String = 'Heights (m)';
-        legend(ha1,'SW1','SW2','WW','Max','SigHght');
+        %legend(ha1,'SW1','SW2','WW','Max','SigHght');
+        legend(ha1,'SW1','SW2','WW','SigHght');
         % plot the directions
         ha2 = subplot(3,1,3);
         plot(ha2,tbuoy,VMDR_SW1);

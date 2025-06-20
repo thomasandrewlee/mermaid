@@ -1,3 +1,4 @@
+
 % plotmermaid.m
 % This script will utilize Joel Simon's readmhpsd.m to read MERMAID
 % data and plot it in a way that makes sense to me both as maps and
@@ -14,8 +15,8 @@ clc
 %% settings
 usr_str = '/Users/tl7869/';
 c_mermaid_dat = 'processed-stanford/';
-c_output = [usr_str,'Desktop/MERMAID_Plots/'];
-c_savefile = 'MERDAT_TEST.mat';
+c_output = [usr_str,'Desktop/MERMAID_Plots_new/'];
+c_savefile = 'MERDAT_TEST_new.mat';
 makeplots = true;
 
 %% read the data from file or from mhpsd
