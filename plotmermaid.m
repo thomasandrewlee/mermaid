@@ -228,6 +228,7 @@ if makeplots
     lonrange = min([maxlon - minlon, 5]);
     xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
     ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
+    bookfonts_TNR(14);
     savefig([c_output,'all_buoy_map'],hf.Number,'pdf')
 end
 
@@ -250,6 +251,7 @@ function [hf1, hf2] = plotspects(t,f,D,name)
     ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
     ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
     colorbar(ha1);
+    bookfonts_TNR(14);
     % spectra
     hf2= figure; ha2 = axes(hf2);
     hp2 = plot(ha2,f,median(D,2,"omitmissing"));
@@ -259,6 +261,7 @@ function [hf1, hf2] = plotspects(t,f,D,name)
     ha2.XScale = 'log';
     ha2.XGrid = "on"; ha2.YMinorGrid = "on"; ha2.XMinorTick = "on"; 
     ha2.XTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+    bookfonts_TNR(14);
 end
 
 function hf = plottrack(lat,lon,time,name,clat,clon)
@@ -283,4 +286,5 @@ function hf = plottrack(lat,lon,time,name,clat,clon)
     lonrange = max([max(lon)-min(lon), 5]);
     xlim(ha, [min(lon)-lonrange*0.5, max(lon)+lonrange*0.5]);
     ylim(ha, [min(lat)-latrange*0.5, max(lat)+latrange*0.5]);
+    bookfonts_TNR(14);
 end
