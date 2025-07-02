@@ -31,7 +31,7 @@ makeMERDATplots = true;
 c_MERDAT_plots = [usr_str,'Desktop/MERMAID_Plots_new/'];
 makemaps = false;
 maptstep = hours(3);
-mapvars = {'VHM0'};
+mapvars = {'VHM0','VHM0_SW1','VHM0_SW2'};
 % association
 doassociation = true;
 posdiffmax = 0.1; % degrees distance
