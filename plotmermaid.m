@@ -18,6 +18,7 @@ c_mermaid_dat = 'processed-stanford/';
 c_output = [usr_str,'Desktop/MERMAID_Plots_new/'];
 c_savefile = 'MERDAT_TEST_new.mat';
 makeplots = true;
+decimatefulldive = 3; % factor by which to decimate full dive data
 
 %% read the data from file or from mhpsd
 if isfile([c_output,c_savefile])
@@ -166,20 +167,22 @@ if makeplots
                 % save spect and track onto larger complete grid
                 if isempty(freq_buoy)
                     freq_buoy = MERDAT(i).dat(j).freq;
-                    time_buoy = [datenum(MERDAT(i).dat(j).time)];
                     lat_buoy = [MERDAT(i).dat(j).lat];
                     lon_buoy = [MERDAT(i).dat(j).lon];
-                    spect_buoy_95 = [MERDAT(i).dat(j).p95];
-                    spect_buoy_50 = [MERDAT(i).dat(j).p50];
+                    didx = 1:decimatefulldive:length(MERDAT(i).dat(j).time);
+                    time_buoy = [datenum(MERDAT(i).dat(j).time(didx))];
+                    spect_buoy_95 = [MERDAT(i).dat(j).p95(:,didx)];
+                    spect_buoy_50 = [MERDAT(i).dat(j).p50(:,didx)];
                 elseif sum(freq_buoy==MERDAT(i).dat(j).freq)<length(freq_buoy)
                     error(['Frequencies do not match! i=',num2str(i),', j=',num2str(j)])
                 else
-                    time_buoy = [time_buoy; time_buoy(end); datenum(MERDAT(i).dat(j).time)];
                     lat_buoy = [lat_buoy NaN MERDAT(i).dat(j).lat];
                     lon_buoy = [lon_buoy NaN MERDAT(i).dat(j).lon];
                     nblock = nan(length(MERDAT(i).dat(j).freq),1);
-                    spect_buoy_95 = [spect_buoy_95 nblock MERDAT(i).dat(j).p95];
-                    spect_buoy_50 = [spect_buoy_50 nblock MERDAT(i).dat(j).p50];
+                    didx = 1:decimatefulldive:length(MERDAT(i).dat(j).time);
+                    time_buoy = [time_buoy; time_buoy(end); datenum(MERDAT(i).dat(j).time(didx))];
+                    spect_buoy_95 = [spect_buoy_95 nblock MERDAT(i).dat(j).p95(:,didx)];
+                    spect_buoy_50 = [spect_buoy_50 nblock MERDAT(i).dat(j).p50(:,didx)];
                 end
             end
         end

@@ -264,6 +264,7 @@ if doassociation
                 %plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VCMX);
                 plot(ha1,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VHM0);
                 ha1.Title.String = 'Heights (m)';
+                bookfonts_TNR(14);
                 %legend(ha1,'SW1','SW2','WW','Max','SigHght');
                 legend(ha1,'SW1','SW2','WW','SigHght');
                 % plot the directions
@@ -273,6 +274,7 @@ if doassociation
                 plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_SW2);
                 plot(ha2,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VMDR_WW);
                 ha2.Title.String = 'Directions (deg)';
+                bookfonts_TNR(14);
                 legend(ha2,'SW1','SW2','WW');
                 % plot the periods
                 ha3 = subplot(3,1,2);
@@ -281,6 +283,7 @@ if doassociation
                 plot(ha3,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VTM01_SW2);
                 plot(ha3,MERDAT(i).dat(j).time,MERDAT(i).dat(j).VTM01_WW);
                 ha3.Title.String = 'Period (s)';
+                bookfonts_TNR(14);
                 legend(ha3,'SW1','SW2','WW');
                 % save figure
                 c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
@@ -299,6 +302,7 @@ if doassociation
         %plot(ha1,tbuoy,VCMX);
         plot(ha1,tbuoy,VHM0);
         ha1.Title.String = 'Heights (m)';
+        bookfonts_TNR(14);
         %legend(ha1,'SW1','SW2','WW','Max','SigHght');
         legend(ha1,'SW1','SW2','WW','SigHght');
         % plot the directions
@@ -308,6 +312,7 @@ if doassociation
         plot(ha2,tbuoy,VMDR_SW2);
         plot(ha2,tbuoy,VMDR_WW);
         ha2.Title.String = 'Directions (deg)';
+        bookfonts_TNR(14);
         legend(ha2,'SW1','SW2','WW');
         % plot the directions
         ha3 = subplot(3,1,2);
@@ -316,6 +321,7 @@ if doassociation
         plot(ha3,tbuoy,VTM01_SW2);
         plot(ha3,tbuoy,VTM01_WW);
         ha3.Title.String = 'Period (s)';
+        bookfonts_TNR(14);
         legend(ha3,'SW1','SW2','WW');
         % save figure
         fnametmp = MERDAT(i).bname;
