@@ -29,7 +29,7 @@ c_MERDAT = [usr_str,'Desktop/MERMAID_Plots_new/MERDAT_TEST_new.mat']; % MERDAT f
 % plotting
 makeMERDATplots = true;
 c_MERDAT_plots = [usr_str,'Desktop/MERMAID_Plots_new/'];
-makemaps = false;
+makemaps = true;
 maptstep = hours(3);
 mapvars = {'VHM0','VHM0_SW1','VHM0_SW2'};
 % association
@@ -86,6 +86,7 @@ if makemaps
     lat = COPERNICUS.Variables(latidx).dat;
     lonidx = find(cellfun(@(c) strcmpi(c,'longitude'),{COPERNICUS.Variables.Name}));
     lon = COPERNICUS.Variables(lonidx).dat;
+    hf = figure;
     % loop over variables
     for i = 1:length(COPERNICUS.Variables)
         if sum(strcmpi(COPERNICUS.Variables(i).Name,{'latitude','longitude','time'}))==0 % skip time and pos
@@ -100,7 +101,8 @@ if makemaps
                 % loop over time steps
                 for j = 1:length(tpidx)
                     % set figures and axes
-                    hf = figure; ha = axes(hf); hold on;
+                    set(0,'CurrentFigure',hf);
+                    ha = axes(hf); hold on; ha.Box = true;
                     axis(ha,'equal');
                     % plot heatmap
                     pcolor(ha,lon,lat,COPERNICUS.Variables(i).dat(:,:,tpidx(j))',...
@@ -124,7 +126,7 @@ if makemaps
                     fname = [c_output,'maps/',COPERNICUS.Variables(i).Name,'/',...
                         datestr(tplot(j),'yyyymmddHHMM')];
                     savefig(fname,hf.Number,'pdf');
-                    close(hf);
+                    clf(hf);
                 end
             end
         end
