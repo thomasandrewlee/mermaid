@@ -18,6 +18,7 @@ c_mermaid_dat = 'processed-stanford/';
 c_output = [usr_str,'Desktop/MERMAID_Plots_new/'];
 c_savefile = 'MERDAT_TEST_new.mat';
 makeplots = true;
+plotindividualdive = false;
 decimatefulldive = 5; % factor by which to decimate full dive data
 
 %% read the data from file or from mhpsd
@@ -131,6 +132,7 @@ if makeplots
     freq_all = {};
     lat_all = {};
     lon_all = {};
+    N_all = {};
     for i = 1:length(MERDAT)
         % make station directory
         c_dirtmp = [MERDAT(i).bname,'/'];
@@ -142,29 +144,32 @@ if makeplots
         spect_buoy_50 = [];
         time_buoy = []; freq_buoy = [];
         lat_buoy = []; lon_buoy = [];
+        N_buoy = [];
         % loop over each dive and plot the data
         for j = 1:length(MERDAT(i).dat)
             if ~isempty(MERDAT(i).dat(j).time)
-                % make plot with coastline and track
-                hf = plottrack(MERDAT(i).dat(j).lat,MERDAT(i).dat(j).lon, ...
-                    MERDAT(i).dat(j).time,MERDAT(i).bname,clat,clon);
-                c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
-                savefig([c_output,c_dirtmp,c_time,'_track'],hf.Number,'pdf')
-                close(hf);
-                clear hf
-                % make plot of heatmap and periodogram with data
-                if length(MERDAT(i).dat(j).time)>1
-                    [hfs95,hfp95] = plotspects(MERDAT(i).dat(j).time,...
-                        MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p95,MERDAT(i).bname);
-                    [hfs50,hfp50] = plotspects(MERDAT(i).dat(j).time,...
-                        MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname);
-                    % save figure
-                    savefig([c_output,c_dirtmp,c_time,'_s95'],hfs95.Number,'pdf')
-                    savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
-                    savefig([c_output,c_dirtmp,c_time,'_p95'],hfp95.Number,'pdf')
-                    savefig([c_output,c_dirtmp,c_time,'_p50'],hfp50.Number,'pdf')
-                    close([hfs95, hfs50, hfp95, hfp50])
-                    clear hfs95 hfs50 hfp95 hfp50
+                if plotindividualdive
+                    % make plot with coastline and track
+                    hf = plottrack(MERDAT(i).dat(j).lat,MERDAT(i).dat(j).lon, ...
+                        MERDAT(i).dat(j).time,MERDAT(i).bname,clat,clon);
+                    c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
+                    savefig([c_output,c_dirtmp,c_time,'_track'],hf.Number,'pdf')
+                    close(hf);
+                    clear hf
+                    % make plot of heatmap and periodogram with data
+                    if length(MERDAT(i).dat(j).time)>1
+                        [hfs95,hfp95] = plotspects(MERDAT(i).dat(j).time,...
+                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p95,MERDAT(i).bname);
+                        [hfs50,hfp50] = plotspects(MERDAT(i).dat(j).time,...
+                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname);
+                        % save figure
+                        savefig([c_output,c_dirtmp,c_time,'_s95'],hfs95.Number,'pdf')
+                        savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
+                        savefig([c_output,c_dirtmp,c_time,'_p95'],hfp95.Number,'pdf')
+                        savefig([c_output,c_dirtmp,c_time,'_p50'],hfp50.Number,'pdf')
+                        close([hfs95, hfs50, hfp95, hfp50])
+                        clear hfs95 hfs50 hfp95 hfp50
+                    end
                 end
                 % save spect and track onto larger complete grid
                 if isempty(freq_buoy)
@@ -175,6 +180,7 @@ if makeplots
                     time_buoy = [datenum(MERDAT(i).dat(j).time(didx))];
                     spect_buoy_95 = [MERDAT(i).dat(j).p95(:,didx)];
                     spect_buoy_50 = [MERDAT(i).dat(j).p50(:,didx)];
+                    N_buoy = [ones(1,length(didx))*i];
                 elseif sum(freq_buoy==MERDAT(i).dat(j).freq)<length(freq_buoy)
                     error(['Frequencies do not match! i=',num2str(i),', j=',num2str(j)])
                 else
@@ -185,6 +191,7 @@ if makeplots
                     time_buoy = [time_buoy; time_buoy(end); datenum(MERDAT(i).dat(j).time(didx))];
                     spect_buoy_95 = [spect_buoy_95 nblock MERDAT(i).dat(j).p95(:,didx)];
                     spect_buoy_50 = [spect_buoy_50 nblock MERDAT(i).dat(j).p50(:,didx)];
+                    N_buoy = [N_buoy ones(1,length(didx))*i];
                 end
             end
         end
@@ -212,6 +219,7 @@ if makeplots
         spect_all_50{i} = spect_buoy_50;
         time_all{i} = time_buoy; freq_all{i} = freq_buoy;
         lat_all{i} = lat_buoy; lon_all{i} = lon_buoy;
+        N_all{i} = N_buoy;
     end
     % make map of all the buoys together
     hf = figure; ha = axes(hf);
@@ -225,6 +233,29 @@ if makeplots
     tbar = linspace(min(cellfun(@min,time_all)),max(cellfun(@max,time_all)),10);
     clim(ha,[tbar(1), tbar(end)])
     cb = colorbar('Ticks',tbar,'TickLabels',datestr(tbar));
+    % determine bounds and set them
+    axis(ha,'equal');
+    minlat = min(cellfun(@min,lat_all));
+    maxlat = max(cellfun(@max,lat_all));
+    minlon = min(cellfun(@min,lon_all));
+    maxlon = max(cellfun(@max,lon_all));
+    latrange = min([maxlat - minlat, 5]);
+    lonrange = min([maxlon - minlon, 5]);
+    xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
+    ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
+    bookfonts_TNR(14);
+    savefig([c_output,'all_buoy_map'],hf.Number,'pdf')
+    close all
+    clear hf
+    % make map of all the buoys together with color by buoy
+    hf = figure; ha = axes(hf);
+    hp = plot(clon,clat,'k');
+    ha.Title.String = "All Buoys";
+    hold on
+    for i = 1:length(lon_all)
+        scatter(ha,lon_all{i},lat_all{i},10,"filled");
+    end
+    legend(ha,{MERDAT.bname});
     % determine bounds and set them
     axis(ha,'equal');
     minlat = min(cellfun(@min,lat_all));
