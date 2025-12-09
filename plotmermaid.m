@@ -13,9 +13,9 @@ clear all
 clc
 
 %% settings
-usr_str = '/Users/tl7869/';
-c_mermaid_dat = 'processed-stanford/';
-c_output = [usr_str,'Desktop/MERMAID_Plots_new/'];
+usr_str = '/Users/thomaslee/';
+c_mermaid_dat = 'stanford_mermaid/';
+c_output = [usr_str,'Desktop/MERMAID_Plots/'];
 c_savefile = 'MERDAT_TEST_new.mat';
 makeplots = true;
 plotindividualdive = false;
@@ -41,9 +41,12 @@ else
     %% read file structure
     % read mermaid dir
     fldrs = dir(c_mermaid_dat);
-    % filter down to actual folders
+    % get rid of hidden folders
     bidx = find(cellfun(@(c) c(1)=='.',{fldrs.name}));
     fldrs(bidx) = [];
+    % filter down to actual folders
+    gidx = find(cellfun(@(c) isfolder(fullfile(fldrs(1).folder,c)),{fldrs.name}));
+    fldrs = fldrs(gidx);
     % report
     disp(['Found ',num2str(length(fldrs)),' buoys in: ',c_mermaid_dat])
     disp('')
@@ -57,6 +60,7 @@ else
         % report
         disp(['  Found ',num2str(length(fldrs2)),' dives in: ',c_mermaid_dat])
         % loop over these directories
+        fcount = 0;
         for j = 1:length(fldrs2) % dive level
             % go through final layer!!!
             fldrs3 = dir([fldrs2(j).folder,'/',fldrs2(j).name]);
@@ -66,6 +70,7 @@ else
             gidx = find(cellfun(@(c) strcmpi(c(end-5:end),'.mhpsd'),{fldrs3.name}));
             fldrs3 = fldrs3(gidx);
             if ~isempty(fldrs3)
+                fcount = fcount+1;
                 % intialize the dat struct
                 MERDAT(i).dat(j).freq = [];
                 % get files themselves
@@ -81,22 +86,22 @@ else
                     if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
                             hdr.Location,'.',hdr.Channel])
                         % save data
-                        if isempty(MERDAT(i).dat(j).freq) % first iteration
-                            MERDAT(i).dat(j).freq = psd.freq;
-                            MERDAT(i).dat(j).lat = str2double(hdr.Latitude);
-                            MERDAT(i).dat(j).lon = str2double(hdr.Longitude);
-                            MERDAT(i).dat(j).time = datetime(hdr.StartTime,...
+                        if isempty(MERDAT(i).dat(fcount).freq) % first iteration
+                            MERDAT(i).dat(fcount).freq = psd.freq;
+                            MERDAT(i).dat(fcount).lat = str2double(hdr.Latitude);
+                            MERDAT(i).dat(fcount).lon = str2double(hdr.Longitude);
+                            MERDAT(i).dat(fcount).time = datetime(hdr.StartTime,...
                                 'InputFormat','yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''');
-                            MERDAT(i).dat(j).p50 = psd.perc50;
-                            MERDAT(i).dat(j).p95 = psd.perc95;
-                        elseif sum(MERDAT(i).dat(j).freq == psd.freq)==length(psd.freq) % adding on
-                            MERDAT(i).dat(j).lat = [MERDAT(i).dat(j).lat str2double(hdr.Latitude)];
-                            MERDAT(i).dat(j).lon = [MERDAT(i).dat(j).lon str2double(hdr.Longitude)];
-                            MERDAT(i).dat(j).time = [MERDAT(i).dat(j).time 
+                            MERDAT(i).dat(fcount).p50 = psd.perc50;
+                            MERDAT(i).dat(fcount).p95 = psd.perc95;
+                        elseif sum(MERDAT(i).dat(fcount).freq == psd.freq)==length(psd.freq) % adding on
+                            MERDAT(i).dat(fcount).lat = [MERDAT(i).dat(fcount).lat str2double(hdr.Latitude)];
+                            MERDAT(i).dat(fcount).lon = [MERDAT(i).dat(fcount).lon str2double(hdr.Longitude)];
+                            MERDAT(i).dat(fcount).time = [MERDAT(i).dat(fcount).time 
                                 datetime(hdr.StartTime,'InputFormat',...
                                 'yyyy-MM-dd''T''HH:mm:ss.SSSSSS''Z''')];
-                            MERDAT(i).dat(j).p50 = [MERDAT(i).dat(j).p50 psd.perc50];
-                            MERDAT(i).dat(j).p95 = [MERDAT(i).dat(j).p95 psd.perc95];
+                            MERDAT(i).dat(fcount).p50 = [MERDAT(i).dat(fcount).p50 psd.perc50];
+                            MERDAT(i).dat(fcount).p95 = [MERDAT(i).dat(fcount).p95 psd.perc95];
                         else
                             error(['!!!Unable to join ',fldrs3(k).folder,'/',...
                                 fldrs3(k).name,' to existing data!!'])
@@ -106,12 +111,34 @@ else
                             ' does not match buoy name ',MERDAT(i).bname,'!!'])
                     end
                 end
+                % sort by time if need be
+                [~,sidx] = sort(MERDAT(i).dat(fcount).time);
+                MERDAT(i).dat(fcount).lat = MERDAT(i).dat(fcount).lat(sidx); % in degrees (N pts)
+                MERDAT(i).dat(fcount).lon = MERDAT(i).dat(fcount).lon(sidx); 
+                MERDAT(i).dat(fcount).time = MERDAT(i).dat(fcount).time(sidx); % datetime (N pts)
+                MERDAT(i).dat(fcount).p95 = MERDAT(i).dat(fcount).p95(:,sidx); % psd MxN
+                MERDAT(i).dat(fcount).p50 = MERDAT(i).dat(fcount).p50(:,sidx);
                 % report
-                disp(['    Wrote ',num2str(length(MERDAT(i).dat(j).time)),' spectras with ',...
-                    num2str(length(MERDAT(i).dat(j).freq)),' frequencies from dive starting at ',...
-                    datestr(MERDAT(i).dat(j).time(1)),' for buoy ',MERDAT(i).bname,'...']);
+                disp(['    Wrote ',num2str(length(MERDAT(i).dat(fcount).time)),' spectras with ',...
+                    num2str(length(MERDAT(i).dat(fcount).freq)),' frequencies from dive starting at ',...
+                    datestr(MERDAT(i).dat(fcount).time(1)),' for buoy ',MERDAT(i).bname,'...']);
             end
         end
+        % get and yeet empties if need be
+        bidx = [];
+        for ii = 1:length(MERDAT(i).dat)
+            if isempty(MERDAT(i).dat(ii).freq)
+                bidx = [bidx ii];
+            end
+        end
+        MERDAT(i).dat(bidx) = [];
+        % sort by time if need be
+        ftimes = [];
+        for ii = 1:length(MERDAT(i).dat)
+            ftimes(ii) = datenum(MERDAT(i).dat(ii).time(1));
+        end
+        [~,sidx] = sort(ftimes);
+        MERDAT(i).dat = MERDAT(i).dat(sidx); 
         disp('');
     end
     % save data
