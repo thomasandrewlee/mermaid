@@ -15,11 +15,30 @@ clc
 %% settings
 usr_str = '/Users/thomaslee/';
 c_mermaid_dat = 'stanford_mermaid/';
-c_output = [usr_str,'Desktop/MERMAID_Plots/'];
+c_output = [usr_str,'Desktop/MERMAID_Plots_CorrBW/'];
 c_savefile = 'MERDAT_TEST_new.mat';
+removeresponse = false; % superceded bwcorrect
+bwcorrect = true; % alternative to remove response based on:
+                    % Profileur Acoustique Stanford, Dossier de Définition
+                    % Réf : 465000810
+                    % Version 06
+                    % Rédacteurs : Romain VERFAILLIE, Jean-Baptiste LIZÉ
+c_response = 'restanfordmermaidresponse/response_amplitude.txt';
 makeplots = true;
 plotindividualdive = false;
 decimatefulldive = 5; % factor by which to decimate full dive data
+
+%% get response if desired
+unitPSD = 'dB (counts?)';
+if removeresponse
+    % response converts counts back to pascals
+    R = importdata(c_response);
+    fresp = R.data(:,1);
+    dresp = R.data(:,2);
+    unitPSD = 'dB rel. Pa^2/Hz';
+elseif bwcorrect
+    unitPSD = 'dB rel. Pa^2/Hz';
+end
 
 %% read the data from file or from mhpsd
 if isfile([c_output,c_savefile])
@@ -85,6 +104,42 @@ else
                     % check name matches
                     if strcmpi(MERDAT(i).bname,[hdr.Network,'.',hdr.Station,'.',...
                             hdr.Location,'.',hdr.Channel])
+                        % remove response if needed
+                        if removeresponse
+                            if isempty(MERDAT(i).dat(fcount).freq) % first iteration
+                                % interpolate onto psd.freq
+                                interpresp = interp1(fresp,dresp,psd.freq);
+                                % we have a response that is counts/pa
+                                % we have a psd in dB relative to 1 count^2/Hz (i assume)
+                            end
+                            % convert dB back to count^2/Hz
+                            tmp50 = 10.^(psd.perc50/10);
+                            tmp95 = 10.^(psd.perc95/10);
+                            % divide and remove ('interpresp' is already defined but must be squared to get count^2)
+                            tmp50 = tmp50 ./ (interpresp.^2);
+                            tmp95 = tmp95 ./ (interpresp.^2);
+                            % save new version in dB relativbe to 1 Pa^2/Hz
+                            psd.perc50 = 10*log10(tmp50);
+                            psd.perc95 = 10*log10(tmp95);
+                        elseif bwcorrect % if using just a bandwidth correction
+                            % according to the guide, we subtract -175dB to
+                            % go from gain(dB) to gain (dbuPa/Hz)
+                            % i think this means that after the -175 is
+                            % subtracted, the psd is in units of dB relative to uPa^2/Hz
+                            % thus, the needed correction to get Pa^2/Hz
+                            % is the conversion to Pa from uPa (1e-6 Pa) 
+                            
+                            % let's first correct the raw to get dB rel uPa^2/Hz
+                            tmp50 = psd.perc50 + 175;
+                            tmp95 = psd.perc95 + 175;
+                            % now convert uPa^2 to Pa^2 (1e-6 ^2 = 1e-12)
+                            tmp50 = 10.^(tmp50/10);
+                            tmp95 = 10.^(tmp95/10);
+                            tmp50 = tmp50 * 1e-12;
+                            tmp95 = tmp95 * 1e-12;
+                            psd.perc50 = 10*log10(tmp50);
+                            psd.perc95 = 10*log10(tmp95);
+                        end
                         % save data
                         if isempty(MERDAT(i).dat(fcount).freq) % first iteration
                             MERDAT(i).dat(fcount).freq = psd.freq;
@@ -186,9 +241,9 @@ if makeplots
                     % make plot of heatmap and periodogram with data
                     if length(MERDAT(i).dat(j).time)>1
                         [hfs95,hfp95] = plotspects(MERDAT(i).dat(j).time,...
-                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p95,MERDAT(i).bname);
+                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p95,MERDAT(i).bname,unitPSD);
                         [hfs50,hfp50] = plotspects(MERDAT(i).dat(j).time,...
-                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname);
+                            MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname,unitPSD);
                         % save figure
                         savefig([c_output,c_dirtmp,c_time,'_s95'],hfs95.Number,'pdf')
                         savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
@@ -230,8 +285,8 @@ if makeplots
             savefig([c_output,fnametmp,'_track'],hf.Number,'pdf')
             % make plot of heatmap and periodogram with data
             if length(time_buoy)>1
-                [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname);
-                [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname);
+                [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname,unitPSD);
+                [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname,unitPSD);
                 % save figure
                 savefig([c_output,fnametmp,'_s95'],hfs95.Number,'pdf')
                 savefig([c_output,fnametmp,'_s50'],hfs50.Number,'pdf')
@@ -301,7 +356,7 @@ end
 
 %%%%%%% some inline functions %%%%%%%%%%%%%%%%%%%%%%
 
-function [hf1, hf2] = plotspects(t,f,D,name)
+function [hf1, hf2] = plotspects(t,f,D,name,unitPSD)
     % check time type
     if strcmpi(class(t),'double')
         t = datetime(t,'ConvertFrom','datenum');
@@ -323,6 +378,7 @@ function [hf1, hf2] = plotspects(t,f,D,name)
     hf2= figure; ha2 = axes(hf2);
     hp2 = plot(ha2,f,median(D,2,"omitmissing"));
     ha2.XLabel.String = 'Frequency (Hz)';
+    ha2.YLabel.String = unitPSD;
     ha2.Title.String = [name,' ',...
         datestr(t(1)),'->',datestr(t(end))];
     ha2.XScale = 'log';
