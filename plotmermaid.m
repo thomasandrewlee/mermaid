@@ -14,15 +14,16 @@ clc
 
 %% settings
 usr_str = '/Users/thomaslee/';
-c_mermaid_dat = 'stanford_mermaid/';
-c_output = [usr_str,'Desktop/MERMAID_Plots_CorrBW/'];
+c_mermaid_dat = 'new_data_465.152-R-000X/';
+c_output = [usr_str,'Desktop/MERMAID_Plots_CorrBW3/'];
 c_savefile = 'MERDAT_TEST_new.mat';
-removeresponse = false; % superceded bwcorrect
 bwcorrect = true; % alternative to remove response based on:
                     % Profileur Acoustique Stanford, Dossier de Définition
                     % Réf : 465000810
                     % Version 06
                     % Rédacteurs : Romain VERFAILLIE, Jean-Baptiste LIZÉ
+c_bwfile = 'bw.csv';
+removeresponse = false; % DEPRECATED! superseded by bwcorrect
 c_response = 'restanfordmermaidresponse/response_amplitude.txt';
 makeplots = true;
 plotindividualdive = false;
@@ -37,6 +38,8 @@ if removeresponse
     dresp = R.data(:,2);
     unitPSD = 'dB rel. Pa^2/Hz';
 elseif bwcorrect
+    % read in bw.csv
+    bw = csvread(c_bwfile);
     unitPSD = 'dB rel. Pa^2/Hz';
 end
 
@@ -91,7 +94,7 @@ else
             if ~isempty(fldrs3)
                 fcount = fcount+1;
                 % intialize the dat struct
-                MERDAT(i).dat(j).freq = [];
+                MERDAT(i).dat(fcount).freq = [];
                 % get files themselves
                 for k = 1:length(fldrs3) % time level
                     % read data
@@ -129,9 +132,11 @@ else
                             % thus, the needed correction to get Pa^2/Hz
                             % is the conversion to Pa from uPa (1e-6 Pa) 
                             
+                            % interpolate bw data
+                            bwint = interp1(bw(:,1), bw(:,2), psd.freq);
                             % let's first correct the raw to get dB rel uPa^2/Hz
-                            tmp50 = psd.perc50 + 175;
-                            tmp95 = psd.perc95 + 175;
+                            tmp50 = psd.perc50 - bwint + 175;
+                            tmp95 = psd.perc95 - bwint + 175;
                             % now convert uPa^2 to Pa^2 (1e-6 ^2 = 1e-12)
                             tmp50 = 10.^(tmp50/10);
                             tmp95 = 10.^(tmp95/10);
@@ -337,7 +342,7 @@ if makeplots
     for i = 1:length(lon_all)
         scatter(ha,lon_all{i},lat_all{i},10,"filled");
     end
-    legend(ha,{MERDAT.bname});
+    legend(ha,[{''},{MERDAT.bname}],'location','eastoutside');
     % determine bounds and set them
     axis(ha,'equal');
     minlat = min(cellfun(@min,lat_all));
@@ -349,7 +354,7 @@ if makeplots
     xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
     ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
     bookfonts_TNR(14);
-    savefig([c_output,'all_buoy_map'],hf.Number,'pdf')
+    savefig([c_output,'all_buoy_map_N'],hf.Number,'pdf')
     close all
     clear hf
 end
