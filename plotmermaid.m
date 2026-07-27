@@ -26,7 +26,7 @@ c_bwfile = 'bw.csv';
 removeresponse = false; % DEPRECATED! superseded by bwcorrect
 c_response = 'restanfordmermaidresponse/response_amplitude.txt';
 makeplots = true;
-plotindividualdive = false;
+plotindividualdive = true;
 decimatefulldive = 5; % factor by which to decimate full dive data
 
 %% get response if desired
@@ -155,6 +155,10 @@ else
                             MERDAT(i).dat(fcount).p50 = psd.perc50;
                             MERDAT(i).dat(fcount).p95 = psd.perc95;
                         elseif sum(MERDAT(i).dat(fcount).freq == psd.freq)==length(psd.freq) % adding on
+                            if abs(MERDAT(i).dat(fcount).lon(end)-str2double(hdr.Longitude))>2
+                                disp(['flagging longitude drift in file ',fldrs3(k).folder,'/',fldrs3(k).name]);
+                                pause;
+                            end
                             MERDAT(i).dat(fcount).lat = [MERDAT(i).dat(fcount).lat str2double(hdr.Latitude)];
                             MERDAT(i).dat(fcount).lon = [MERDAT(i).dat(fcount).lon str2double(hdr.Longitude)];
                             MERDAT(i).dat(fcount).time = [MERDAT(i).dat(fcount).time 
