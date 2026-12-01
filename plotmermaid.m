@@ -145,8 +145,8 @@ else
                                 xticklabels(num2str(round(1 ./xticks,1)'));
                                 habw.XGrid = 'on'; habw.YGrid = 'on';
                                 habw.XScale = 'log'; habw.XMinorGrid = 'on';
-                                bookfonts_TNR(14);
-                                savefig([c_output,'bandwidth'],hfbw.Number,'pdf')
+                                bookfonts_TNR(20);
+                                savefigTAL([c_output,'bandwidth'],hfbw.Number,'pdf')
                             end
                             
                             % interpolate bw data
@@ -261,7 +261,7 @@ if makeplots
                     hf = plottrack(MERDAT(i).dat(j).lat,MERDAT(i).dat(j).lon, ...
                         MERDAT(i).dat(j).time,MERDAT(i).bname,clat,clon);
                     c_time = datestr(MERDAT(i).dat(j).time(1),'yyyymmdd');
-                    savefig([c_output,c_dirtmp,c_time,'_track'],hf.Number,'pdf')
+                    savefigTAL([c_output,c_dirtmp,c_time,'_track'],hf.Number,'pdf')
                     close(hf);
                     clear hf
                     % make plot of heatmap and periodogram with data
@@ -271,10 +271,10 @@ if makeplots
                         [hfs50,hfp50] = plotspects(MERDAT(i).dat(j).time,...
                             MERDAT(i).dat(j).freq,MERDAT(i).dat(j).p50,MERDAT(i).bname,unitPSD);
                         % save figure
-                        savefig([c_output,c_dirtmp,c_time,'_s95'],hfs95.Number,'pdf')
-                        savefig([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
-                        savefig([c_output,c_dirtmp,c_time,'_p95'],hfp95.Number,'pdf')
-                        savefig([c_output,c_dirtmp,c_time,'_p50'],hfp50.Number,'pdf')
+                        savefigTAL([c_output,c_dirtmp,c_time,'_s95'],hfs95.Number,'pdf')
+                        savefigTAL([c_output,c_dirtmp,c_time,'_s50'],hfs50.Number,'pdf')
+                        savefigTAL([c_output,c_dirtmp,c_time,'_p95'],hfp95.Number,'pdf')
+                        savefigTAL([c_output,c_dirtmp,c_time,'_p50'],hfp50.Number,'pdf')
                         close([hfs95, hfs50, hfp95, hfp50])
                         clear hfs95 hfs50 hfp95 hfp50
                     end
@@ -308,16 +308,16 @@ if makeplots
             hf = plottrack(lat_buoy,lon_buoy,time_buoy,MERDAT(i).bname,clat,clon);
             fnametmp = MERDAT(i).bname;
             fnametmp(fnametmp=='.') = '_';
-            savefig([c_output,fnametmp,'_track'],hf.Number,'pdf')
+            savefigTAL([c_output,fnametmp,'_track'],hf.Number,'pdf')
             % make plot of heatmap and periodogram with data
             if length(time_buoy)>1
                 [hfs95,hfp95] = plotspects(time_buoy,freq_buoy,spect_buoy_95,MERDAT(i).bname,unitPSD);
                 [hfs50,hfp50] = plotspects(time_buoy,freq_buoy,spect_buoy_50,MERDAT(i).bname,unitPSD);
                 % save figure
-                savefig([c_output,fnametmp,'_s95'],hfs95.Number,'pdf')
-                savefig([c_output,fnametmp,'_s50'],hfs50.Number,'pdf')
-                savefig([c_output,fnametmp,'_p95'],hfp95.Number,'pdf')
-                savefig([c_output,fnametmp,'_p50'],hfp50.Number,'pdf')
+                savefigTAL([c_output,fnametmp,'_s95'],hfs95.Number,'pdf')
+                savefigTAL([c_output,fnametmp,'_s50'],hfs50.Number,'pdf')
+                savefigTAL([c_output,fnametmp,'_p95'],hfp95.Number,'pdf')
+                savefigTAL([c_output,fnametmp,'_p50'],hfp50.Number,'pdf')
                 close([hfs95, hfs50, hfp95, hfp50]);
                 clear hfs95 hfs50 hfp95 hfp50
             end
@@ -352,7 +352,7 @@ if makeplots
     xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
     ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
     bookfonts_TNR(14);
-    savefig([c_output,'all_buoy_map'],hf.Number,'pdf')
+    savefigTAL([c_output,'all_buoy_map'],hf.Number,'pdf')
     close all
     clear hf
     % make map of all the buoys together with color by buoy
@@ -375,7 +375,7 @@ if makeplots
     xlim(ha, [minlon-lonrange*0.5, maxlon+lonrange*0.5]);
     ylim(ha, [minlat-latrange*0.5, maxlat+latrange*0.5]);
     bookfonts_TNR(14);
-    savefig([c_output,'all_buoy_map_N'],hf.Number,'pdf')
+    savefigTAL([c_output,'all_buoy_map_N'],hf.Number,'pdf')
     close all
     clear hf
 end
@@ -400,18 +400,18 @@ function [hf1, hf2] = plotspects(t,f,D,name,unitPSD)
     ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
     %ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
     colorbar(ha1);
-    bookfonts_TNR(14);
+    bookfonts_TNR(18);
     % spectra
     hf2= figure; ha2 = axes(hf2);
-    hp2 = plot(ha2,f,median(D,2,"omitmissing"));
-    ha2.XLabel.String = 'Frequency (Hz)';
+    hp2 = plot(ha2,1 ./f,median(D,2,"omitmissing"));
+    ha2.XLabel.String = 'Period (s)';
     ha2.YLabel.String = unitPSD;
     ha2.Title.String = [name,' ',...
         datestr(t(1)),'->',datestr(t(end))];
     ha2.XScale = 'log';
     ha2.XGrid = "on"; ha2.YMinorGrid = "on"; ha2.XMinorTick = "on"; 
-    ha2.XTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
-    bookfonts_TNR(14);
+    %ha2.XTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
+    bookfonts_TNR(18);
 end
 
 function hf = plottrack(lat,lon,time,name,clat,clon)
