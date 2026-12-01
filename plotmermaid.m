@@ -141,7 +141,8 @@ else
                                 plot(bw(:,1),bw(:,2)-175);
                                 title('Bandwidth Correction');
                                 ylabel('Correction (counts)');
-                                xlabel('Frequency');
+                                xlabel('Period (s)');
+                                xticklabels(num2str(round(1 ./xticks,1)'));
                                 habw.XGrid = 'on'; habw.YGrid = 'on';
                                 habw.XScale = 'log'; habw.XMinorGrid = 'on';
                                 bookfonts_TNR(14);
@@ -388,15 +389,16 @@ function [hf1, hf2] = plotspects(t,f,D,name,unitPSD)
     end
     % spectrogram
     hf1 = figure; ha1 = axes(hf1);
-    hp1 = pcolor(ha1,t,f,D,...
+    hp1 = pcolor(ha1,t,1 ./f,D,...
         'EdgeColor','none',...
         'FaceColor','interp');
-    ha1.YLabel.String = 'Frequency (Hz)';
+    ha1.YLabel.String = 'Period (s)';
     ha1.Title.String = [name,' ',...
         datestr(t(1)),'->',datestr(t(end))];
     ha1.YScale = 'log';
+    ha1.YDir = 'reverse';
     ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
-    ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
+    %ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
     colorbar(ha1);
     bookfonts_TNR(14);
     % spectra
