@@ -16,7 +16,7 @@ clc
 usr_str = '/Users/thomaslee/';
 c_mermaid_dat = 'new_data_465.152-R-000X/';
 c_output = [usr_str,'Desktop/MERMAID_Plots_CorrBW3/'];
-c_savefile = 'MERDAT_TEST_new.mat';
+c_savefile = 'MERDAT_TEST_new2.mat';
 bwcorrect = true; % alternative to remove response based on:
                     % Profileur Acoustique Stanford, Dossier de Définition
                     % Réf : 465000810
@@ -26,7 +26,7 @@ c_bwfile = 'bw.csv';
 removeresponse = false; % DEPRECATED! superseded by bwcorrect
 c_response = 'restanfordmermaidresponse/response_amplitude.txt';
 makeplots = true;
-plotindividualdive = true;
+plotindividualdive = false;
 decimatefulldive = 5; % factor by which to decimate full dive data
 
 %% get response if desired
@@ -83,6 +83,7 @@ else
         disp(['  Found ',num2str(length(fldrs2)),' dives in: ',c_mermaid_dat])
         % loop over these directories
         fcount = 0;
+        bwplotmade = false;
         for j = 1:length(fldrs2) % dive level
             % go through final layer!!!
             fldrs3 = dir([fldrs2(j).folder,'/',fldrs2(j).name]);
@@ -131,6 +132,21 @@ else
                             % subtracted, the psd is in units of dB relative to uPa^2/Hz
                             % thus, the needed correction to get Pa^2/Hz
                             % is the conversion to Pa from uPa (1e-6 Pa) 
+
+                            % make bandwidth plot  
+                            if ~bwplotmade
+                                bwplotmade = true;
+                                hfbw = figure;
+                                habw = axes(hfbw);
+                                plot(bw(:,1),bw(:,2)-175);
+                                title('Bandwidth Correction');
+                                ylabel('Correction (counts)');
+                                xlabel('Frequency');
+                                habw.XGrid = 'on'; habw.YGrid = 'on';
+                                habw.XScale = 'log'; habw.XMinorGrid = 'on';
+                                bookfonts_TNR(14);
+                                savefig([c_output,'bandwidth'],hfbw.Number,'pdf')
+                            end
                             
                             % interpolate bw data
                             bwint = interp1(bw(:,1), bw(:,2), psd.freq);
