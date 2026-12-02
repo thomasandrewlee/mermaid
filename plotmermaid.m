@@ -394,10 +394,12 @@ function [hf1, hf2] = plotspects(t,f,D,name,unitPSD)
         'FaceColor','interp');
     ha1.YLabel.String = 'Period (s)';
     ha1.Title.String = [name,' ',...
-        datestr(t(1)),'->',datestr(t(end))];
+        datestr(t(1),'yyyy-mm-dd'),' thru ',datestr(t(end),'yyyy-mm-dd')];
     ha1.YScale = 'log';
     ha1.YDir = 'reverse';
     ha1.YGrid = "on"; ha1.YMinorGrid = "on"; ha1.YMinorTick = "on"; 
+    ha1.XTick = ha1.XTick(1:2:end);
+    xtickformat('yyyy-MM');
     %ha1.YTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5]; 
     colorbar(ha1);
     bookfonts_TNR(18);
@@ -407,7 +409,7 @@ function [hf1, hf2] = plotspects(t,f,D,name,unitPSD)
     ha2.XLabel.String = 'Period (s)';
     ha2.YLabel.String = unitPSD;
     ha2.Title.String = [name,' ',...
-        datestr(t(1)),'->',datestr(t(end))];
+        datestr(t(1),'yyyy-mm-dd'),' thru ',datestr(t(end),'yyyy-mm-dd')];
     ha2.XScale = 'log';
     ha2.XGrid = "on"; ha2.YMinorGrid = "on"; ha2.XMinorTick = "on"; 
     %ha2.XTick = [0.05 0.1 0.2 0.3 0.5 1 2 3 5];
